@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Loading... — Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:#0a0d12; --card:#161c2e; --accent:#00e5ff; --accent2:#7c3aed;
+      --accent3:#f59e0b; --text:#e8eaf0; --muted:#6b7280;
+      --border:rgba(0,229,255,0.12); --glow:0 0 30px rgba(0,229,255,0.15);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;overflow-x:hidden;cursor:none}
+
+    /* CURSOR */
+    .cursor{width:12px;height:12px;background:var(--accent);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;mix-blend-mode:screen}
+    .cursor-ring{width:36px;height:36px;border:1.5px solid var(--accent);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transition:width .2s,height .2s;mix-blend-mode:screen;opacity:.5}
+
+    /* GRID BG */
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.03) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0}
+
+    /* SCANLINE */
+    .scanline{position:fixed;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(0,229,255,.15),transparent);animation:scanline 8s linear infinite;pointer-events:none;z-index:50}
+
+    /* LOADER */
+    #loader{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200}
+    .loader-logo{font-family:'Space Mono',monospace;font-size:1.5rem;color:var(--accent);letter-spacing:.2em;margin-bottom:1.5rem}
+    .loader-bar{width:200px;height:2px;background:rgba(0,229,255,.15);position:relative;overflow:hidden}
+    .loader-bar::after{content:'';position:absolute;left:-40%;width:40%;height:100%;background:var(--accent);animation:loading 1.2s ease-in-out infinite}
+    .loader-text{font-family:'Space Mono',monospace;font-size:.65rem;color:var(--muted);margin-top:1rem;letter-spacing:.2em}
+
+    /* NAV */
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:1.2rem 4rem;background:rgba(10,13,18,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+    .nav-logo{font-family:'Space Mono',monospace;font-size:.85rem;color:var(--accent);letter-spacing:.1em}
+    .nav-logo span{color:var(--muted)}
+    .nav-links{display:flex;gap:2.5rem}
+    .nav-links a{color:var(--muted);text-decoration:none;font-size:.78rem;letter-spacing:.15em;text-transform:uppercase;transition:color .2s;font-family:'Space Mono',monospace}
+    .nav-links a:hover{color:var(--accent)}
+
+    section{position:relative;z-index:1}
+
+    /* HERO */
+    #hero{min-height:100vh;display:flex;align-items:center;padding:8rem 4rem 4rem;overflow:hidden}
+    .hero-inner{max-width:1200px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+    .hero-tag{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--accent);letter-spacing:.25em;text-transform:uppercase;margin-bottom:1.5rem;opacity:0;animation:fadeUp .6s .2s forwards}
+    .hero-name{font-size:clamp(3rem,5.5vw,5.5rem);font-weight:800;line-height:1;letter-spacing:-.02em;margin-bottom:.5rem;opacity:0;animation:fadeUp .6s .4s forwards}
+    .hero-name .hl{color:var(--accent);position:relative}
+    .hero-name .hl::after{content:'';position:absolute;bottom:4px;left:0;right:0;height:3px;background:var(--accent);opacity:.3}
+    .hero-role{font-size:1.05rem;color:var(--muted);margin-bottom:2rem;font-family:'Space Mono',monospace;opacity:0;animation:fadeUp .6s .6s forwards}
+    .hero-desc{font-size:1rem;line-height:1.8;color:#9ca3af;max-width:480px;margin-bottom:2.5rem;opacity:0;animation:fadeUp .6s .8s forwards}
+    .hero-buttons{display:flex;gap:1rem;flex-wrap:wrap;opacity:0;animation:fadeUp .6s 1s forwards}
+    .btn-primary,.btn-outline{padding:.8rem 2rem;font-weight:700;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;font-family:'Syne',sans-serif;display:inline-block;transition:all .2s;cursor:none;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)}
+    .btn-primary{background:var(--accent);color:#000;border:none}
+    .btn-primary:hover{background:#fff;transform:translateY(-2px);box-shadow:var(--glow)}
+    .btn-outline{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+    .btn-outline:hover{background:rgba(0,229,255,.08);transform:translateY(-2px)}
+
+    /* HERO CARD */
+    .hero-visual{display:flex;justify-content:center;align-items:center;opacity:0;animation:fadeIn 1s .8s forwards}
+    .circuit-card{width:320px;height:370px;background:var(--card);border:1px solid var(--border);position:relative;overflow:hidden;box-shadow:var(--glow),inset 0 0 60px rgba(0,229,255,.03)}
+    .circuit-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,rgba(0,229,255,.08) 0%,transparent 60%),radial-gradient(circle at 70% 70%,rgba(124,58,237,.08) 0%,transparent 60%)}
+    .avatar{width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));margin:44px auto 18px;display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:800;color:#000;position:relative;z-index:1;box-shadow:0 0 40px rgba(0,229,255,.3)}
+    .card-name{text-align:center;font-size:1.1rem;font-weight:700;position:relative;z-index:1;margin-bottom:.3rem}
+    .card-role{text-align:center;font-size:.68rem;color:var(--accent);font-family:'Space Mono',monospace;letter-spacing:.1em;position:relative;z-index:1;margin-bottom:1.5rem}
+    .card-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--border);position:relative;z-index:1;margin:0 20px}
+    .card-stat{background:var(--card);padding:.8rem .5rem;text-align:center}
+    .card-stat .val{font-size:1.4rem;font-weight:800;color:var(--accent);display:block}
+    .card-stat .lbl{font-size:.58rem;color:var(--muted);font-family:'Space Mono',monospace}
+    .ipk-badge{position:absolute;top:18px;right:18px;background:var(--accent3);color:#000;font-family:'Space Mono',monospace;font-size:.62rem;font-weight:700;padding:.3rem .6rem;letter-spacing:.1em;z-index:2}
+    .circuit-lines{position:absolute;bottom:0;left:0;right:0;height:75px;opacity:.15}
+
+    /* CONTAINER */
+    .container{max-width:1200px;margin:0 auto;padding:0 4rem}
+    .section-header{margin-bottom:3rem}
+    .section-tag{font-family:'Space Mono',monospace;font-size:.65rem;color:var(--accent);letter-spacing:.3em;text-transform:uppercase;margin-bottom:.8rem}
+    .section-title{font-size:clamp(2rem,4vw,3rem);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+    .section-line{width:60px;height:3px;background:linear-gradient(90deg,var(--accent),transparent);margin-top:1rem}
+
+    /* ABOUT */
+    #about{padding:6rem 0}
+    .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start}
+    .about-text{font-size:1rem;line-height:1.9;color:#9ca3af}
+    .about-text p+p{margin-top:1rem}
+    .skills-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+    .skill-chip{background:var(--card);border:1px solid var(--border);padding:.6rem .9rem;font-family:'Space Mono',monospace;font-size:.68rem;color:var(--accent);transition:all .2s}
+    .skill-chip::before{content:'//';margin-right:.4em;color:var(--muted)}
+    .skill-chip:hover{background:rgba(0,229,255,.08);border-color:var(--accent);transform:translateX(4px)}
+    .soft-skills{margin-top:1.5rem}
+    .soft-title{font-size:.7rem;font-family:'Space Mono',monospace;color:var(--muted);letter-spacing:.2em;text-transform:uppercase;margin-bottom:.8rem}
+    .soft-tags{display:flex;flex-wrap:wrap;gap:.5rem}
+    .soft-tag{background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.3);color:#a78bfa;padding:.35rem .8rem;font-size:.72rem;font-family:'Space Mono',monospace}
+
+    /* EXPERIENCE */
+    #experience{padding:6rem 0;background:linear-gradient(180deg,transparent,rgba(0,229,255,.02),transparent)}
+    .timeline{position:relative;padding-left:2rem}
+    .timeline::before{content:'';position:absolute;left:0;top:8px;bottom:0;width:1px;background:linear-gradient(180deg,var(--accent),transparent)}
+    .timeline-item{position:relative;padding:0 0 2.5rem 2rem;opacity:0;transform:translateX(-20px);transition:all .5s}
+    .timeline-item.visible{opacity:1;transform:translateX(0)}
+    .timeline-dot{position:absolute;left:-2rem;top:6px;width:10px;height:10px;background:var(--accent);border-radius:50%;box-shadow:0 0 12px var(--accent)}
+    .timeline-date{font-family:'Space Mono',monospace;font-size:.65rem;color:var(--accent3);letter-spacing:.1em;margin-bottom:.4rem}
+    .timeline-role{font-size:1.05rem;font-weight:700;margin-bottom:.2rem}
+    .timeline-company{font-size:.8rem;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:.8rem}
+    .timeline-desc{font-size:.85rem;color:#9ca3af;line-height:1.7}
+    .timeline-desc li{margin-bottom:.3rem;list-style:none;padding-left:1rem;position:relative}
+    .timeline-desc li::before{content:'→';position:absolute;left:0;color:var(--accent);font-size:.75rem}
+
+    /* PROJECTS */
+    #projects{padding:6rem 0}
+    .projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem}
+    .project-card{background:var(--card);border:1px solid var(--border);padding:1.8rem;position:relative;overflow:hidden;transition:all .3s;cursor:none}
+    .project-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));transform:scaleX(0);transform-origin:left;transition:transform .3s}
+    .project-card:hover{border-color:rgba(0,229,255,.3);transform:translateY(-4px);box-shadow:var(--glow)}
+    .project-card:hover::before{transform:scaleX(1)}
+    .project-card a.project-link{display:inline-block;margin-top:.8rem;font-family:'Space Mono',monospace;font-size:.65rem;color:var(--accent);text-decoration:none;border-bottom:1px solid transparent;transition:border-color .2s}
+    .project-card a.project-link:hover{border-color:var(--accent)}
+    .project-num{font-family:'Space Mono',monospace;font-size:.6rem;color:var(--accent);letter-spacing:.2em;margin-bottom:1rem;opacity:.6}
+    .project-title{font-size:1rem;font-weight:700;margin-bottom:.6rem;line-height:1.3}
+    .project-desc{font-size:.82rem;color:#9ca3af;line-height:1.7;margin-bottom:1rem}
+    .project-tags{display:flex;flex-wrap:wrap;gap:.4rem}
+    .project-tag{background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.2);color:var(--accent);padding:.2rem .6rem;font-size:.6rem;font-family:'Space Mono',monospace}
+
+    /* ACHIEVEMENTS */
+    #achievements{padding:6rem 0;background:linear-gradient(180deg,transparent,rgba(124,58,237,.03),transparent)}
+    .achieve-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.2rem}
+    .achieve-card{background:var(--card);border:1px solid var(--border);padding:1.5rem;display:flex;gap:1rem;align-items:flex-start;transition:all .2s}
+    .achieve-card:hover{border-color:rgba(124,58,237,.4);transform:translateX(4px)}
+    .achieve-icon{width:40px;height:40px;background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.3);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+    .achieve-title{font-size:.9rem;font-weight:700;margin-bottom:.2rem}
+    .achieve-org{font-size:.7rem;color:var(--muted);font-family:'Space Mono',monospace}
+
+    /* CERTIFICATIONS */
+    #certifications{padding:6rem 0}
+    .cert-list{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+    .cert-item{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--accent3);padding:1rem 1.2rem;display:flex;justify-content:space-between;align-items:center;transition:all .2s}
+    .cert-item:hover{border-left-color:var(--accent);transform:translateX(4px)}
+    .cert-name{font-size:.82rem;font-weight:600;margin-bottom:.2rem}
+    .cert-issuer{font-size:.65rem;color:var(--muted);font-family:'Space Mono',monospace}
+    .cert-date{font-family:'Space Mono',monospace;font-size:.6rem;color:var(--accent3);white-space:nowrap;margin-left:1rem}
+
+    /* CONTACT */
+    #contact{padding:6rem 0 4rem}
+    .contact-inner{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start}
+    .contact-desc{font-size:1rem;color:#9ca3af;line-height:1.8;margin-bottom:2rem}
+    .contact-links{display:flex;flex-direction:column;gap:.8rem}
+    .contact-link{display:flex;align-items:center;gap:1rem;color:var(--text);text-decoration:none;font-family:'Space Mono',monospace;font-size:.78rem;padding:.8rem 1rem;background:var(--card);border:1px solid var(--border);transition:all .2s}
+    .contact-link:hover{border-color:var(--accent);color:var(--accent);transform:translateX(6px)}
+    .contact-link-icon{color:var(--accent);width:20px;text-align:center}
+    .contact-form{display:flex;flex-direction:column;gap:1rem}
+    .form-group{display:flex;flex-direction:column;gap:.4rem}
+    .form-label{font-family:'Space Mono',monospace;font-size:.65rem;color:var(--muted);letter-spacing:.15em;text-transform:uppercase}
+    .form-input,.form-textarea{background:var(--card);border:1px solid var(--border);color:var(--text);padding:.8rem 1rem;font-family:'Syne',sans-serif;font-size:.9rem;outline:none;transition:border-color .2s;resize:none}
+    .form-input:focus,.form-textarea:focus{border-color:var(--accent)}
+    .form-textarea{height:120px}
+    .form-msg{font-family:'Space Mono',monospace;font-size:.7rem;padding:.6rem 1rem;margin-top:.5rem;display:none}
+    .form-msg.success{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:#4ade80}
+    .form-msg.error{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#f87171}
+
+    /* FOOTER */
+    footer{border-top:1px solid var(--border);padding:2rem 4rem;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+    .footer-copy{font-family:'Space Mono',monospace;font-size:.65rem;color:var(--muted);letter-spacing:.1em}
+    .footer-status{display:flex;align-items:center;gap:.5rem;font-family:'Space Mono',monospace;font-size:.65rem;color:#22c55e}
+    .status-dot{width:7px;height:7px;background:#22c55e;border-radius:50%;animation:pulse 2s infinite}
+
+    /* ANIMATIONS */
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+    @keyframes scanline{0%{transform:translateY(-100%)}100%{transform:translateY(100vh)}}
+    @keyframes loading{0%{left:-40%}100%{left:100%}}
+
+    /* RESPONSIVE */
+    @media(max-width:768px){
+      nav{padding:1rem 1.5rem}
+      .nav-links{display:none}
+      #hero{padding:7rem 1.5rem 3rem}
+      .hero-inner{grid-template-columns:1fr}
+      .hero-visual{display:none}
+      .container{padding:0 1.5rem}
+      .about-grid,.contact-inner,.cert-list{grid-template-columns:1fr}
+      footer{flex-direction:column;gap:1rem;padding:1.5rem}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOADER -->
+  <div id="loader">
+    <div class="loader-logo">AFIF.ZA</div>
+    <div class="loader-bar"></div>
+    <div class="loader-text">// Memuat data portfolio...</div>
+  </div>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+  <div class="scanline"></div>
+
+  <nav>
+    <div class="nav-logo" id="navLogo">AFIF<span>.ZA</span></div>
+    <div class="nav-links">
+      <a href="#about">Tentang</a>
+      <a href="#experience">Pengalaman</a>
+      <a href="#projects">Proyek</a>
+      <a href="#certifications">Sertifikasi</a>
+      <a href="#contact">Kontak</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <div class="hero-tag" id="heroTag"></div>
+        <h1 class="hero-name" id="heroName"></h1>
+        <p class="hero-role" id="heroRole"></p>
+        <p class="hero-desc" id="heroDesc"></p>
+        <div class="hero-buttons">
+          <a href="#contact" class="btn-primary">Hubungi Saya</a>
+          <a href="#experience" class="btn-outline">Lihat Pengalaman</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="circuit-card">
+          <div class="ipk-badge" id="ipkBadge"></div>
+          <div class="avatar" id="heroInitials"></div>
+          <div class="card-name" id="cardName"></div>
+          <div class="card-role">// Automation Engineer</div>
+          <div class="card-stats" id="cardStats"></div>
+          <svg class="circuit-lines" viewBox="0 0 320 75" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 18 H55 L72 36 H115 L130 18 H190" stroke="#00e5ff" stroke-width="1.5"/>
+            <path d="M210 58 H248 L265 36 H305 L320 58" stroke="#00e5ff" stroke-width="1.5"/>
+            <circle cx="190" cy="18" r="4" fill="#00e5ff"/>
+            <circle cx="115" cy="36" r="3" fill="#7c3aed"/>
+            <path d="M38 75 V48 H65" stroke="#00e5ff" stroke-width="1"/>
+            <path d="M160 75 V52 L178 36" stroke="#7c3aed" stroke-width="1"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">// 01 — Tentang Saya</div>
+        <h2 class="section-title">Teknologi &amp;<br>Inovasi</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="about-grid">
+        <div>
+          <div class="about-text" id="aboutText"></div>
+          <div class="soft-skills">
+            <div class="soft-title">// Soft Skills</div>
+            <div class="soft-tags" id="softSkills"></div>
+          </div>
+        </div>
+        <div>
+          <div class="soft-title" style="margin-bottom:1rem">// Hard Skills &amp; Tools</div>
+          <div class="skills-grid" id="hardSkills"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">// 02 — Pengalaman</div>
+        <h2 class="section-title">Rekam Jejak<br>Profesional</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">// 03 — Proyek</div>
+        <h2 class="section-title">Karya &amp;<br>Inovasi</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="projects-grid" id="projectsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ACHIEVEMENTS -->
+  <section id="achievements">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">// 04 — Prestasi &amp; Organisasi</div>
+        <h2 class="section-title">Pencapaian &amp;<br>Kontribusi</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="achieve-grid" id="achieveGrid"></div>
+    </div>
+  </section>
+
+  <!-- CERTIFICATIONS -->
+  <section id="certifications">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">// 05 — Sertifikasi</div>
+        <h2 class="section-title">Sertifikasi &amp;<br>Kompetensi</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="cert-list" id="certList"></div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">// 06 — Kontak</div>
+        <h2 class="section-title">Mari<br>Berkolaborasi</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="contact-inner">
+        <div>
+          <p class="contact-desc">Saya terbuka untuk peluang kerja, magang, proyek kolaborasi, maupun diskusi seputar otomasi industri, IoT, dan robotika. Jangan ragu untuk menghubungi!</p>
+          <div class="contact-links" id="contactLinks"></div>
+        </div>
+        <div class="contact-form">
+          <div class="form-group">
+            <label class="form-label">// Nama Anda</label>
+            <input type="text" class="form-input" id="fName" placeholder="John Doe"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">// Email</label>
+            <input type="email" class="form-input" id="fEmail" placeholder="email@perusahaan.com"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">// Pesan</label>
+            <textarea class="form-textarea" id="fMessage" placeholder="Halo Afif, saya tertarik untuk..."></textarea>
+          </div>
+          <button class="btn-primary" id="sendBtn" onclick="sendContact()">Kirim Pesan →</button>
+          <div class="form-msg" id="formMsg"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-copy" id="footerCopy"></div>
+    <div class="footer-status"><div class="status-dot"></div>Open to opportunities</div>
+  </footer>
+
+  <script>
+    // ── CUSTOM CURSOR ──────────────────────────────────────────
+    const cursor = document.getElementById('cursor');
+    const ring   = document.getElementById('cursorRing');
+    let mx=0, my=0, rx=0, ry=0;
+    document.addEventListener('mousemove', e => {
+      mx=e.clientX; my=e.clientY;
+      cursor.style.transform=`translate(${mx-6}px,${my-6}px)`;
+    });
+    (function animRing(){
+      rx+=(mx-rx)*.12; ry+=(my-ry)*.12;
+      ring.style.transform=`translate(${rx-18}px,${ry-18}px)`;
+      requestAnimationFrame(animRing);
+    })();
+    document.addEventListener('mouseover', e => {
+      if(e.target.closest('a,button,.project-card,.achieve-card,.cert-item,.skill-chip')){
+        ring.style.width='56px'; ring.style.height='56px';
+      } else { ring.style.width='36px'; ring.style.height='36px'; }
+    });
+
+    // ── FETCH DATA & RENDER ────────────────────────────────────
+    async function loadCV() {
+      try {
+        const res  = await fetch('/api/cv');
+        const json = await res.json();
+        const d    = json.data;
+        renderAll(d);
+        document.title = `${d.profile.name} — Portfolio`;
+      } catch(err) {
+        console.error('Gagal memuat data:', err);
+        document.getElementById('loader').innerHTML =
+          `<div style="color:#f87171;font-family:'Space Mono',monospace;font-size:.8rem;">
+            ⚠ Gagal memuat data CV.<br>Pastikan server backend berjalan.
+          </div>`;
+        return;
+      }
+      // Sembunyikan loader
+      setTimeout(()=>{
+        const ldr = document.getElementById('loader');
+        ldr.style.opacity='0';
+        ldr.style.transition='opacity .5s';
+        setTimeout(()=>ldr.style.display='none', 500);
+      }, 600);
+    }
+
+    function renderAll(d) {
+      const p = d.profile;
+
+      // HERO
+      document.getElementById('heroTag').textContent   = p.tagline;
+      document.getElementById('heroName').innerHTML    =
+        `${p.name.split(' ')[0]} ${p.name.split(' ')[1]}<br><span class="hl">${p.name.split(' ').slice(2).join(' ')}</span>`;
+      document.getElementById('heroRole').textContent  = p.role;
+      document.getElementById('heroDesc').textContent  = p.description;
+      document.getElementById('heroInitials').textContent = p.initials;
+      document.getElementById('cardName').textContent  = p.name;
+      document.getElementById('ipkBadge').textContent  = `IPK ${p.ipk}`;
+      document.getElementById('cardStats').innerHTML   = p.stats
+        .map(s=>`<div class="card-stat"><span class="val">${s.value}</span><span class="lbl">${s.label}</span></div>`).join('');
+
+      // ABOUT
+      document.getElementById('aboutText').innerHTML   = d.about.map(t=>`<p>${t}</p>`).join('');
+      document.getElementById('softSkills').innerHTML  = d.softSkills.map(s=>`<span class="soft-tag">${s}</span>`).join('');
+      document.getElementById('hardSkills').innerHTML  = d.hardSkills.map(s=>`<div class="skill-chip">${s}</div>`).join('');
+
+      // EXPERIENCE
+      document.getElementById('timeline').innerHTML    = d.experience.map(e=>`
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">${e.date}</div>
+          <div class="timeline-role">${e.role}</div>
+          <div class="timeline-company">${e.company} — ${e.location}</div>
+          <ul class="timeline-desc">${e.points.map(pt=>`<li>${pt}</li>`).join('')}</ul>
+        </div>`).join('');
+
+      // PROJECTS
+      document.getElementById('projectsGrid').innerHTML = d.projects.map(pr=>`
+        <div class="project-card">
+          <div class="project-num">${pr.num}</div>
+          <div class="project-title">${pr.title}</div>
+          <div class="project-desc">${pr.desc}</div>
+          <div class="project-tags">${pr.tags.map(t=>`<span class="project-tag">${t}</span>`).join('')}</div>
+          ${pr.link ? `<a class="project-link" href="${pr.link}" target="_blank">Lihat Proyek →</a>` : ''}
+        </div>`).join('');
+
+      // ACHIEVEMENTS
+      document.getElementById('achieveGrid').innerHTML  = d.achievements.map(a=>`
+        <div class="achieve-card">
+          <div class="achieve-icon">${a.icon}</div>
+          <div><div class="achieve-title">${a.title}</div><div class="achieve-org">${a.org}</div></div>
+        </div>`).join('');
+
+      // CERTIFICATIONS
+      document.getElementById('certList').innerHTML     = d.certifications.map(c=>`
+        <div class="cert-item">
+          <div><div class="cert-name">${c.name}</div><div class="cert-issuer">${c.issuer}</div></div>
+          <div class="cert-date">${c.date}</div>
+        </div>`).join('');
+
+      // CONTACT
+      const ct = d.contact;
+      const links = [
+        ct.email    ? {icon:'✉', href:`mailto:${ct.email}`, label:ct.email} : null,
+        ct.phone    ? {icon:'📱', href:`tel:${ct.phone}`,   label:ct.phone} : null,
+        ct.linkedin ? {icon:'in', href:ct.linkedin,         label:ct.linkedinLabel} : null,
+        {icon:'📍', href:'#', label:p.location},
+      ].filter(Boolean);
+      document.getElementById('contactLinks').innerHTML = links.map(l=>
+        `<a href="${l.href}" class="contact-link" ${l.href.startsWith('http')?'target="_blank"':''}>
+          <span class="contact-link-icon">${l.icon}</span>${l.label}
+        </a>`).join('');
+
+      // FOOTER
+      document.getElementById('footerCopy').textContent =
+        `© ${new Date().getFullYear()} ${p.name} — Automation Engineering`;
+
+      // Timeline animation
+      const obs = new IntersectionObserver(entries=>{
+        entries.forEach((en,i)=>{
+          if(en.isIntersecting) setTimeout(()=>en.target.classList.add('visible'), i*120);
+        });
+      },{threshold:.1});
+      document.querySelectorAll('.timeline-item').forEach(el=>obs.observe(el));
+    }
+
+    // ── FORM KONTAK ────────────────────────────────────────────
+    async function sendContact() {
+      const name    = document.getElementById('fName').value.trim();
+      const email   = document.getElementById('fEmail').value.trim();
+      const message = document.getElementById('fMessage').value.trim();
+      const msg     = document.getElementById('formMsg');
+      const btn     = document.getElementById('sendBtn');
+
+      if(!name||!email||!message){
+        showMsg('error','Semua field wajib diisi!'); return;
+      }
+      btn.textContent = 'Mengirim...';
+      btn.style.opacity = '.7';
+      try {
+        const res  = await fetch('/api/contact', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({name, email, message})
+        });
+        const data = await res.json();
+        if(data.success){
+          showMsg('success', data.message);
+          document.getElementById('fName').value='';
+          document.getElementById('fEmail').value='';
+          document.getElementById('fMessage').value='';
+        } else {
+          showMsg('error', data.message||'Gagal mengirim pesan.');
+        }
+      } catch(e){
+        showMsg('error','Koneksi ke server gagal. Hubungi via email langsung.');
+      }
+      btn.textContent = 'Kirim Pesan →';
+      btn.style.opacity = '1';
+    }
+
+    function showMsg(type, text){
+      const el = document.getElementById('formMsg');
+      el.className = `form-msg ${type}`;
+      el.textContent = text;
+      el.style.display = 'block';
+      setTimeout(()=>el.style.display='none', 5000);
+    }
+
+    // ── ACTIVE NAV ─────────────────────────────────────────────
+    window.addEventListener('scroll',()=>{
+      let cur='';
+      document.querySelectorAll('section[id]').forEach(s=>{
+        if(window.scrollY>=s.offsetTop-200) cur=s.id;
+      });
+      document.querySelectorAll('.nav-links a').forEach(a=>{
+        a.style.color = a.getAttribute('href')==='#'+cur?'var(--accent)':'';
+      });
+    });
+
+    // ── INIT ───────────────────────────────────────────────────
+    loadCV();
+  </script>
+</body>
+</html>
